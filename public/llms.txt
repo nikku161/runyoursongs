@@ -1,0 +1,22 @@
+# BPM Pacer
+
+BPM Pacer builds running playlists matched to your cadence. It reads your music and your
+runs, then segregates songs by BPM into run types (easy, long, tempo, intervals) so each
+song's beat lands with your footstrike.
+
+## Ways to use it
+- Connect Spotify + Strava — full personalised experience; the playlist is built in your
+  own Spotify account. Limited spots (Spotify caps new apps).
+- Paste a public Spotify playlist — we segregate it by run cadence, no login needed.
+- Bring your own Spotify developer app — unlimited, for technical users.
+
+## How it works
+- Cadence (steps per minute) comes from your last 12 weeks of Strava runs.
+- BPM and mood features come from ReccoBeats; genre from the iTunes Search API; a semantic
+  "vibe" (hype / steady-groove / feel-good / romantic / chill / …) from Claude.
+- Each song is scored on cadence fit, vibe, your favourites, genre and mood, then sequenced
+  as a journey arc and saved as a Spotify playlist.
+
+## Pages
+- Home: /
+- Shared playlist (read-only, no login): /p/<shareSlug>

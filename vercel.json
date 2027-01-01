@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/runyoursongs/api/cron/prune-playlists",
+      "schedule": "0 4 * * *"
+    }
+  ]
+}

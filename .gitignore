@@ -1,0 +1,19 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.spotify-tokens.json
+.strava-tokens.json
+bpm-cache.sqlite
+library-with-bpm.json
+dist/
+build/
+*.log
+.DS_Store
+
+# Next.js / Vercel
+.next/
+next-env.d.ts
+.vercel
+*.tsbuildinfo
+.env*

@@ -1,0 +1,2183 @@
+/* Design system: the locked visual language for the app.
+   Archivo is loaded via next/font (see layout.tsx) and exposed as --font-archivo. */
+
+:root {
+  /* A shaded warm charcoal, not true black — used as the base everywhere so the
+     whole page (hero tint, content, footer) reads as one consistent dim tone
+     rather than fading to a stark #000 slab anywhere. */
+  --black: #17130f;
+  --black-deep: #100d0a;
+  --white: #f5f5f2;
+  --accent: #f2a900;
+  --accent-ink: #221600;
+  --muted: rgba(245, 245, 242, 0.56);
+  --line: rgba(245, 245, 242, 0.14);
+  --line-strong: rgba(245, 245, 242, 0.3);
+  --grey-dot: rgba(245, 245, 242, 0.4);
+  /* Strava's brand orange, reserved for Strava's own surfaces (the connect chip, the route SVG).
+     Everything else uses the gold --accent, so the app chrome reads as one system. */
+  --strava: #fc4c02;
+  /* Shared card tint + radius so the feature cards (runner, share, goal) read as one set. */
+  --card-tint: rgba(242, 169, 0, 0.05);
+  --radius-card: 14px;
+  /* Root-absolute path needs the same basePath as next.config.mjs — Next's
+     asset-prefixing doesn't touch raw CSS url() paths. Fallback behind the
+     treadmill video (TreadmillHero.tsx) if it fails to load — uses the
+     video's own poster frame so the fallback still shows the puppet. */
+  --photo: url("/runyoursongs/treadmill/run-loop-poster.jpg");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--black);
+}
+
+.app {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------- Hero: photo only, nothing ever overlaid on the runner ---------- */
+.hero {
+  width: 100%;
+  height: min(74vh, 640px);
+  min-height: 380px;
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(23, 19, 15, 0.38),
+      rgba(23, 19, 15, 0.46) 70%,
+      var(--black) 100%
+    ),
+    var(--photo);
+  background-size: cover;
+  background-position: center 14%;
+  position: relative;
+  flex-shrink: 0;
+}
+.hero-tag {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.3rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--white);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  margin: 0;
+}
+.hero-tag span {
+  color: var(--accent);
+}
+
+/* ---------- Hero redesign: Strava chip (top), floating labels, research star ---------- */
+.hero-strava {
+  position: absolute;
+  z-index: 3;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  /* Bold, filled Strava orange so it stands out; pulses until connected (below). */
+  color: #fff;
+  border: 1px solid var(--strava);
+  background: var(--strava);
+}
+/* Pulse a few times to draw the eye, then settle — the play button stays the single ongoing
+   pulse, so the two no longer compete for attention indefinitely (audit E2). */
+.hero-strava:not(.done) {
+  animation: strava-flicker 1.3s ease-out 3;
+}
+@keyframes strava-flicker {
+  0% {
+    box-shadow: 0 0 0 0 rgba(252, 76, 2, 0.65);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 13px rgba(252, 76, 2, 0);
+  }
+}
+.hero-strava:hover {
+  filter: brightness(1.08);
+}
+.hero-strava.done {
+  color: var(--muted);
+  font-weight: 700;
+  border-color: var(--line);
+  background: rgba(23, 19, 15, 0.5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.hero-strava:focus-visible {
+  outline: 2px solid var(--strava);
+  outline-offset: 3px;
+}
+
+.hero-bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.hero-bubbles .bub {
+  position: absolute;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  color: var(--white);
+  background: rgba(23, 19, 15, 0.6);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+}
+.hero-bubbles .bub b {
+  color: var(--accent);
+}
+/* All four labels sit in the hero's clear upper-side margins, stacked two per side, so none
+   overlaps the runner. The runner fills the centre and lower two-thirds, so bottom-anchored
+   labels used to sit on the legs/treadmill (measured 29% and 49% cover on mobile); these
+   positions test at 0% cover on both mobile and desktop. The dek carries the readable pitch,
+   so these stay small and purely decorative. */
+.hero-bubbles .b1 {
+  top: 18%;
+  left: 3%;
+}
+.hero-bubbles .b2 {
+  top: 18%;
+  right: 3%;
+}
+.hero-bubbles .b3 {
+  top: 30%;
+  left: 3%;
+}
+.hero-bubbles .b4 {
+  top: 30%;
+  right: 3%;
+}
+
+.hero-star {
+  position: absolute;
+  z-index: 2;
+  bottom: 1rem;
+  left: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  gap: 0.35rem;
+  text-decoration: none;
+  padding: 0.32rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--white);
+  background: rgba(23, 19, 15, 0.62);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.hero-star:hover {
+  border-color: var(--accent);
+}
+.hero-star:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero-star-mark {
+  color: var(--accent);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+/* Concise Strava profile summary (shown once connected). */
+/* Personal highlights (longest / fastest / biggest week / streak). */
+/* Weekly-volume trend sparkline. */
+
+/* ---------- Card turnaround: face-down teaser → real card once Strava is connected ----------
+   Both faces share one grid cell, so the container is as tall as the taller face and no fixed
+   height is needed. The global prefers-reduced-motion rule collapses the transition, which still
+   lands on the correct final face. */
+.card-flip {
+  perspective: 1200px;
+}
+.card-flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.card-flip-inner > .card-face {
+  grid-area: 1 / 1;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.card-face-back {
+  transform: rotateY(180deg);
+}
+/* Face-down: rotating the container puts the back face toward the viewer. */
+.card-flip-inner.show-back {
+  transform: rotateY(180deg);
+}
+
+/* The generated art is split: the medallion ships as an image (hard to do well in CSS), the
+   double-line frame is drawn in CSS below. That keeps the card's own warm dark gradient, so the
+   back matches the front, and means the frame can't crop or distort when the card's height changes
+   with its content — which a single baked-in background image would. */
+.card-back {
+  position: relative;
+  max-width: 320px;
+  min-height: 300px;
+  margin: 0 auto 1.5rem;
+  padding: 1.9rem 1.6rem;
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  /* Same card stock as the front, so the two faces match through the flip. */
+  background:
+    radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(242, 169, 0, 0.18),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(27, 23, 18, 0.9) 0%,
+      rgba(16, 13, 10, 0.93) 100%
+    ),
+    url("/runyoursongs/card/card-stock.jpg") center / cover no-repeat,
+    linear-gradient(180deg, #1b1712 0%, #100d0a 100%);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+/* Double-line inset frame, echoing the generated card back. */
+.card-back::before,
+.card-back::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 5px;
+}
+.card-back::before {
+  inset: 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.card-back::after {
+  inset: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+/* Everything inside sits above the frame lines. */
+.card-back > * {
+  position: relative;
+  z-index: 1;
+}
+.card-back-mark {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background-image: url("/runyoursongs/card/card-medallion.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+/* ---------- The worked example shown to signed-out visitors ---------- */
+/* Brand medallion instead of a face: an example card should not look like a real runner.
+   Compound selector on purpose: .rc-portrait sets `background` as a shorthand and is defined
+   later in this file, so a single-class rule here would lose and the gradient would win. */
+.rc-portrait.rc-portrait-example {
+  background-image: url("/runyoursongs/card/card-medallion.jpg");
+  background-size: cover;
+  background-position: center;
+}
+.rc-example-chip {
+  position: absolute;
+  top: 0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.5rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(23, 19, 15, 0.75);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.16rem 0.5rem;
+}
+.card-example-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 320px;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  /* Strava's own action, so Strava orange is correct here (audit C1). */
+  color: #fff;
+  background: var(--strava);
+  border: 1px solid var(--strava);
+}
+.card-example-cta:hover {
+  filter: brightness(1.08);
+}
+.card-example-cta:focus-visible {
+  outline: 2px solid var(--strava);
+  outline-offset: 3px;
+}
+.card-back-title {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.card-back-body {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.card-back-body strong {
+  color: var(--accent);
+  font-weight: 800;
+}
+.card-back-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 1.1rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  /* Strava's own action, so Strava orange is the correct accent here (see audit C1). */
+  color: #fff;
+  background: var(--strava);
+  border: 1px solid var(--strava);
+}
+.card-back-cta:hover {
+  filter: brightness(1.08);
+}
+.card-back-cta:focus-visible {
+  outline: 2px solid var(--strava);
+  outline-offset: 3px;
+}
+.card-back-foot {
+  margin-top: 1.2rem;
+  font-size: 0.52rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ---------- Runner card (game-style, shown once Strava is connected) ---------- */
+.run-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 320px;
+  margin: 0 auto 1.5rem;
+  padding: 1.15rem 1.2rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  /* The card-stock texture sits underneath, with the gradients above it at ~90% opacity so only a
+     fine grain reads through. The generated texture is deliberately flat (no glow of its own), so
+     the gold radial here still does all the lighting. Missing file degrades to the plain gradient. */
+  background:
+    radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(242, 169, 0, 0.16),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(27, 23, 18, 0.9) 0%,
+      rgba(16, 13, 10, 0.93) 100%
+    ),
+    url("/runyoursongs/card/card-stock.jpg") center / cover no-repeat,
+    linear-gradient(180deg, #1b1712 0%, #100d0a 100%);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+.run-card.tier-elite {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.rc-foil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    #fff 46%,
+    transparent 62%
+  );
+}
+.rc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.rc-tier {
+  /* inline-flex so the 14px emblem centres against 9.6px type instead of sitting on its
+     baseline, which is what made the old Unicode marks ride high. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem 0.25rem 0.45rem;
+}
+.rc-tier-emblem {
+  flex: none;
+}
+/* Elite's emblem has rays that reach the edge of its box, so it needs a hair more room to
+   avoid reading as clipped against the chip's rounded end. */
+.tier-elite .rc-tier {
+  padding-left: 0.5rem;
+}
+.tier-silver .rc-tier {
+  background: #c9cdd2;
+}
+.tier-bronze .rc-tier {
+  background: #cd7f45;
+}
+/* Gold is the flat accent (the default above). Elite is the top tier and used to render
+   identically to Gold, because only silver and bronze had overrides: give it a struck-metal
+   gradient and a glow so the two are unmistakably different. */
+.tier-elite .rc-tier {
+  background: linear-gradient(
+    135deg,
+    #ffdc7d 0%,
+    var(--accent) 45%,
+    #b57c00 100%
+  );
+  box-shadow: 0 0 10px rgba(242, 169, 0, 0.55);
+}
+.rc-ovr {
+  text-align: right;
+  line-height: 0.85;
+}
+.rc-ovr b {
+  display: block;
+  font-size: 2.2rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.rc-ovr small {
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+.rc-portrait {
+  width: 104px;
+  height: 104px;
+  margin: 0.6rem auto 0.4rem;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: var(--accent);
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(242, 169, 0, 0.22),
+    rgba(23, 19, 15, 0.9)
+  );
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.rc-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rc-name {
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+.rc-arch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The 0.2em tracking below puts a phantom space after the last letter, so the icon is nudged
+     left by half of it to keep the pair optically centred. */
+  gap: 0.35rem;
+  text-align: center;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-top: 0.1rem;
+  margin-bottom: 0.9rem;
+}
+.rc-arch-icon {
+  flex: none;
+  margin-left: -0.1em;
+}
+.rc-avatar-btn {
+  display: block;
+  margin: 0 auto 0.9rem;
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  color: var(--accent);
+  background: rgba(242, 169, 0, 0.1);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  padding: 0.32rem 0.7rem;
+}
+.rc-avatar-btn:hover:not(:disabled) {
+  background: rgba(242, 169, 0, 0.18);
+}
+.rc-avatar-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.rc-attrs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.rc-attr {
+  display: grid;
+  grid-template-columns: 92px 1fr 24px;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rc-attr .n {
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rc-attr .n em {
+  font-style: normal;
+  opacity: 0.7;
+}
+.rc-attr .bar {
+  height: 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.rc-attr .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--muted);
+}
+.rc-attr .val {
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rc-attr.hi .n,
+.rc-attr.hi .val {
+  color: var(--accent);
+}
+.rc-attr.hi .bar i {
+  background: linear-gradient(90deg, var(--accent), #ffcf4d);
+  box-shadow: 0 0 10px rgba(242, 169, 0, 0.55);
+}
+.rc-trend {
+  margin-top: 0.9rem;
+}
+.rc-spark {
+  display: block;
+  width: 100%;
+  height: 22px;
+  fill: var(--accent);
+  opacity: 0.8;
+}
+.rc-foot {
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rc-foot .stats {
+  font-size: 0.6rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.rc-foot .stats b {
+  color: var(--white);
+}
+.rc-foot .brand {
+  font-size: 0.52rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.rc-season {
+  text-align: center;
+  margin-top: 0.5rem;
+  font-size: 0.48rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 242, 0.3);
+}
+.rc-trend-label {
+  display: block;
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+/* ---------- Trading-card frame + flourishes (Pokemon / WWE styling) ----------
+   Layered on top of the base .run-card so the dark card stock and tier logic above stay intact:
+   a thicker metal border in the tier colour, a brighter holo sweep, a framed portrait window, a
+   nameplate banner under the name, and a raised plate behind the RATING. */
+.run-card {
+  border-width: 2px;
+  border-style: solid;
+}
+.run-card.tier-bronze {
+  border-color: #cd7f45;
+}
+.run-card.tier-silver {
+  border-color: #c9cdd2;
+}
+.run-card.tier-gold {
+  border-color: var(--accent);
+}
+.run-card.tier-elite {
+  border-color: color-mix(in srgb, var(--accent) 70%, #fff);
+}
+/* A fine metallic inner ring, like a card's inset frame line. */
+.run-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: calc(var(--radius-card) - 4px);
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 24px rgba(0, 0, 0, 0.4);
+  z-index: 0;
+}
+/* Keep the card's content above the ring. */
+.run-card > *:not(.rc-foil) {
+  position: relative;
+  z-index: 1;
+}
+.rc-foil {
+  opacity: 0.14;
+}
+.tier-gold .rc-foil,
+.tier-elite .rc-foil {
+  opacity: 0.18;
+}
+/* Framed portrait window. */
+.rc-portrait {
+  border-width: 2px;
+  box-shadow:
+    0 0 0 3px rgba(0, 0, 0, 0.5),
+    0 0 0 4px rgba(255, 255, 255, 0.06),
+    0 6px 16px rgba(0, 0, 0, 0.5);
+}
+/* Nameplate banner. */
+.rc-name {
+  width: fit-content;
+  margin: 0.15rem auto 0;
+  padding: 0.14rem 0.9rem;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.28));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+/* Raised plate behind the RATING number, like a rarity gem. */
+.rc-ovr {
+  padding: 0.2rem 0.5rem 0.28rem;
+  border-radius: 12px;
+  background: radial-gradient(
+    120% 120% at 50% 0%,
+    rgba(255, 255, 255, 0.14),
+    rgba(0, 0, 0, 0.26)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Runner-card share button ---------- */
+.rc-share-row {
+  max-width: 320px;
+  margin: 0 auto 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* Pull the button up close to the card (the card keeps its bottom margin for other layouts). */
+.run-card:has(+ .rc-share-row) {
+  margin-bottom: 0.7rem;
+}
+.rc-share {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+  box-shadow: 0 8px 20px rgba(242, 169, 0, 0.25);
+}
+.rc-share:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.rc-share:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.rc-share-msg {
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+/* ---------- Post-run share ---------- */
+.share-run {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 0.95rem 1.05rem;
+  margin-bottom: 1.4rem;
+  background: var(--card-tint);
+}
+.share-run.is-new {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 1px rgba(242, 169, 0, 0.3);
+}
+.share-run-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.share-run-date {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.share-run-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0.65rem 0 0.9rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.share-run-stats b {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+.share-run-btn {
+  width: 100%;
+  justify-content: center;
+}
+.share-run .hint {
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+/* ---------- Goal planner ---------- */
+.goal-open {
+  width: 100%;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--white);
+  background: rgba(242, 169, 0, 0.08);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius-card);
+  padding: 0.8rem 1rem;
+  margin-bottom: 1.4rem;
+}
+.goal-open:hover {
+  background: rgba(242, 169, 0, 0.14);
+}
+.goal {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.05rem;
+  margin-bottom: 1.4rem;
+  background: var(--card-tint);
+}
+.goal-eyebrow {
+  margin: 0 0 0.7rem;
+}
+.goal-dist {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.goal-chip {
+  flex: 1;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0.5rem 0.3rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+.goal-chip.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.goal-row {
+  display: flex;
+  gap: 0.7rem;
+  margin-bottom: 0.8rem;
+}
+.goal-row label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.goal-row label small {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.goal-row input,
+.goal-row select {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--white);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+}
+.goal-go {
+  width: 100%;
+  justify-content: center;
+}
+.goal-result {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+.goal-proj {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: center;
+}
+.goal-proj > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.goal-proj .v {
+  font-size: 1.25rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.goal-proj .k {
+  font-size: 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+.goal-feas {
+  margin: 0.8rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+}
+.goal-feas.ok {
+  color: #9be29b;
+  background: rgba(90, 200, 90, 0.1);
+}
+.goal-feas.warn {
+  color: #ffcf4d;
+  background: rgba(242, 169, 0, 0.12);
+}
+.goal-coach {
+  margin: 0.8rem 0 0;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  background: var(--card-tint);
+}
+.goal-coach-badge {
+  display: inline-block;
+  font-size: 0.55rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+.goal-coach p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--white);
+}
+.goal-coach.coach-progress {
+  border-left-color: #9be29b;
+}
+.goal-coach.coach-progress .goal-coach-badge {
+  color: #9be29b;
+}
+.goal-coach.coach-ease {
+  border-left-color: #ffcf4d;
+}
+.goal-coach.coach-ease .goal-coach-badge {
+  color: #ffcf4d;
+}
+.goal-weeks {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.goal-week {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0.55rem 0.65rem;
+}
+.goal-week-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+}
+.goal-week-head .focus {
+  font-size: 0.55rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.goal-week-head .vol {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.goal-sessions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+.goal-sess {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+.goal-sess.rt-long {
+  color: #ffcf4d;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.goal-sess.rt-tempo {
+  color: #ff9d6b;
+  border-color: color-mix(in srgb, #fc4c02 45%, transparent);
+}
+.goal-sess.rt-intervals {
+  color: #ff7a7a;
+  border-color: color-mix(in srgb, #ff5a5a 45%, transparent);
+}
+.workout {
+  margin-top: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 0.7rem 0.8rem;
+  background: rgba(245, 245, 242, 0.02);
+}
+.workout-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.workout-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--white);
+}
+.workout-tag {
+  margin-left: auto;
+  font-size: 0.55rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.workout-steps {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.workout-steps li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.workout-steps li:last-child {
+  border-bottom: none;
+}
+.ws-label {
+  font-weight: 700;
+  color: var(--white);
+}
+.ws-target {
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ws-target b {
+  color: var(--accent);
+}
+.workout-note {
+  margin-top: 0.5rem;
+}
+.goal-build {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.9rem;
+}
+
+/* ---------- The two value-prop blocks: peers, same shape, numbered ---------- */
+.vp {
+  margin-top: 2.4rem;
+  padding-top: 1.7rem;
+  border-top: 1px solid var(--line);
+}
+/* The first block follows the dek, so it doesn't need the separator above it. */
+.vp:first-of-type {
+  margin-top: 0.4rem;
+  padding-top: 0;
+  border-top: none;
+}
+.vp-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.02rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.vp-num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+.vp-promise {
+  margin: 0 0 0.7rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.vp-promise strong {
+  color: var(--white);
+  font-weight: 700;
+}
+.vp-note {
+  margin: 0 0 1rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+/* Empty / error notes for the connected data cards (RunnerCard, ShareRun). */
+.card-note {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1.15rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.03);
+}
+.card-note-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+  margin: 0 0 0.35rem;
+}
+.card-note-body {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+.card-note-retry {
+  margin-top: 0.85rem;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  color: var(--accent);
+  background: rgba(242, 169, 0, 0.1);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  min-height: 40px;
+}
+.card-note-retry:hover {
+  background: rgba(242, 169, 0, 0.18);
+}
+.card-note-retry:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Skeleton loaders (reserve card space so data cards don't pop in) ---------- */
+.skel {
+  display: block;
+  background: rgba(245, 245, 242, 0.07);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+}
+/* Sheen sweep; the global prefers-reduced-motion rule zeroes this to a static placeholder. */
+.skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(245, 245, 242, 0.09),
+    transparent
+  );
+  animation: skel-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skel-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+.sk-tier {
+  width: 64px;
+  height: 20px;
+  border-radius: 999px;
+}
+.sk-ovr {
+  width: 46px;
+  height: 34px;
+}
+.sk-portrait {
+  width: 104px;
+  height: 104px;
+  border-radius: 14px;
+  margin: 0.6rem auto 0.4rem;
+}
+.sk-name {
+  width: 150px;
+  height: 1.15rem;
+  margin: 0.1rem auto 0.55rem;
+}
+.sk-arch {
+  width: 96px;
+  height: 0.6rem;
+  margin: 0 auto 0.9rem;
+}
+.sk-cell {
+  height: 0.6rem;
+}
+.sk-bar {
+  height: 7px;
+  border-radius: 6px;
+}
+.sk-trend {
+  height: 22px;
+  margin-top: 0.9rem;
+}
+.sk-foot {
+  height: 1.5rem;
+  margin-top: 0.9rem;
+}
+.sk-stats {
+  height: 1.5rem;
+  margin: 0.65rem 0 0.9rem;
+}
+.sk-btn {
+  height: 2.95rem;
+  border-radius: 999px;
+}
+.sk-hint {
+  height: 2.1rem;
+  width: 82%;
+  margin: 0.5rem auto 0;
+}
+
+.start-over {
+  text-align: center;
+  margin-top: 1.2rem;
+}
+
+/* ---------- Content ---------- */
+.content {
+  width: 100%;
+  max-width: 460px;
+  padding: 2.2rem 1.3rem 2.6rem;
+  background: linear-gradient(
+    180deg,
+    var(--black) 0%,
+    var(--black-deep) 40%,
+    var(--black) 75%,
+    #1a1611 100%
+  );
+}
+
+/* ---------- Tablet: same stacked shape, just roomier ---------- */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero {
+    height: min(64vh, 560px);
+    background-position: center 10%;
+  }
+  .content {
+    max-width: 640px;
+    padding: 2.8rem 2rem 3.2rem;
+  }
+  h1.headline {
+    font-size: clamp(3rem, 8vw, 4rem);
+  }
+  .dek {
+    max-width: 42ch;
+    font-size: 1.08rem;
+  }
+}
+
+/* ---------- Desktop: split-screen (photo column + scrolling content) ---------- */
+@media (min-width: 1024px) {
+  .app {
+    flex-direction: row;
+    height: 100vh;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  .hero {
+    width: 40%;
+    max-width: 560px;
+    height: 100vh;
+    min-height: 0;
+    flex-shrink: 0;
+    background-image:
+      linear-gradient(
+        to right,
+        rgba(23, 19, 15, 0.12),
+        rgba(23, 19, 15, 0.3) 82%,
+        var(--black) 100%
+      ),
+      var(--photo);
+    background-position: center 8%;
+  }
+  .content {
+    flex: 1 1 auto;
+    max-width: none;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4rem 3rem 4rem;
+  }
+  /* flex-shrink:0 matters: a flex child with overflow:hidden (.reveal) gets an
+     automatic min-height of 0, so without this the column would squash content
+     instead of scrolling. */
+  .content > * {
+    width: 100%;
+    max-width: 560px;
+    flex-shrink: 0;
+  }
+  h1.headline {
+    font-size: clamp(3.2rem, 4.4vw, 4.6rem);
+  }
+  .dek {
+    font-size: 1.15rem;
+    max-width: 40ch;
+  }
+}
+
+h1.headline {
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(2.5rem, 11vw, 3.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.8rem;
+  text-wrap: balance;
+}
+h1.headline .accent {
+  color: var(--accent);
+}
+
+.dek {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 34ch;
+  margin: 0 0 1.8rem;
+}
+
+/* Connect-failure banner (humanised OAuth error, shown under the dek). */
+.connect-error {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #ffcf4d;
+  background: rgba(242, 169, 0, 0.12);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  margin: 0 0 1.4rem;
+}
+
+.rule {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 1.6rem 0;
+}
+
+/* Content links use the gold accent, never the browser-default blue. */
+.content a:not(.btn) {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+/* Consistent on-brand focus ring across every interactive control. */
+.content a:not(.btn):focus-visible,
+.chip:focus-visible,
+.stepper button:focus-visible,
+.byo-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Spacer between stacked standalone buttons (replaces inline height styles). */
+.spacer-sm {
+  height: 0.7rem;
+}
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.9rem;
+}
+
+/* Option 2 → "Create in my Spotify" (connected users): links to the created playlists. */
+.paste-create-done a {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+/* How to actually keep an app-account playlist (Save only follows ours; see PastePlaylist). */
+.keep-note {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: rgba(242, 169, 0, 0.08);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.keep-note strong {
+  color: var(--white);
+  font-weight: 700;
+}
+
+/* ---------- Buttons: solid pill (primary) / outline pill (secondary) ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.95rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    background 0.15s ease;
+  font-family: inherit;
+  text-decoration: none;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.btn-solid {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border-color: var(--line-strong);
+}
+.btn-outline:hover {
+  border-color: var(--white);
+}
+.btn.done {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: default;
+  transform: none;
+}
+.btn-logo {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.btn-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.btn-row.pair {
+  flex-direction: row;
+}
+
+.hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-top: 1rem;
+}
+.hint.ready {
+  color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.paste-input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--black-deep);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.9rem;
+  margin-bottom: 0.7rem;
+}
+.paste-input::placeholder {
+  color: var(--muted);
+}
+.paste-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.byo-copy {
+  flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--white);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.byo-copy:hover {
+  border-color: var(--white);
+}
+
+.reveal {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-height 0.6s ease,
+    opacity 0.5s ease 0.1s;
+}
+.reveal.open {
+  max-height: 4000px;
+  opacity: 1;
+}
+
+/* ---------- Run-type chips (P3) ---------- */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.4rem;
+}
+.chip {
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.chip.active {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+}
+
+.minutes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 1.4rem;
+}
+.minutes-row .val {
+  font-weight: 700;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+.stepper {
+  display: flex;
+  gap: 0.4rem;
+}
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--white);
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.stepper button:hover {
+  border-color: var(--white);
+}
+
+/* ---------- Tracklist (P3) ---------- */
+.track-list {
+  margin: 1.6rem 0;
+}
+.vibe-block {
+  margin-bottom: 1.1rem;
+}
+.vibe-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+.vibe-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--grey-dot);
+}
+.vibe-dot.hype {
+  background: var(--accent);
+}
+.vibe-dot.feel-good,
+.vibe-dot.steady-groove {
+  background: var(--white);
+}
+.vibe-dot.romantic {
+  background: var(--grey-dot);
+}
+
+.track {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.vibe-block:last-child .track:last-child {
+  border-bottom: none;
+}
+.track .name {
+  color: var(--white);
+}
+.track .name .fav {
+  color: var(--accent);
+  font-size: 0.72rem;
+  margin-left: 0.35rem;
+  letter-spacing: 0.04em;
+}
+.track .bpm {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.share-box {
+  display: none;
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  color: var(--white);
+  word-break: break-all;
+}
+.share-box.visible {
+  display: block;
+}
+.share-box .label {
+  display: block;
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+
+/* ---------- Profile (P3) ---------- */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem 1rem;
+  margin-bottom: 1.3rem;
+}
+.stat-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+.stat-value {
+  font-weight: 900;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value .unit {
+  font-size: 0.55em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 320px;
+  margin: 2.2rem auto 0;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--line);
+}
+footer strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---------- Treadmill hero video (fills the hero; the CSS hero photo stays as fallback behind it) ---------- */
+.hero-vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 34%; /* bias toward the runner when the hero crop is wider than 9:16 */
+  z-index: 1; /* above the Spotify embed (.tm-embed), which it fully covers */
+}
+.hero-tag {
+  z-index: 2; /* keep the brand tag above the video */
+}
+/* Icon-only play/stop button, pinned top-right of the hero (opposite the brand tag). */
+.hero-switch {
+  position: absolute;
+  z-index: 2;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  line-height: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--white);
+  border: 1px solid rgba(245, 245, 242, 0.4);
+  background: rgba(23, 19, 15, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+.hero-switch:hover {
+  transform: translateY(-1px);
+  border-color: var(--white);
+}
+.hero-switch.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.hero-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+/* Paused → the play button pulses a gold ring to pull the eye. Stops once playing (.on).
+   The global prefers-reduced-motion rule zeroes this for users who ask for less motion. */
+.hero-switch:not(.on) {
+  animation: hero-flicker 1.3s ease-out infinite;
+}
+@keyframes hero-flicker {
+  0% {
+    box-shadow: 0 0 0 0 rgba(242, 169, 0, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px rgba(242, 169, 0, 0);
+  }
+}
+/* In-viewport at full size but BEHIND the opaque video (z-index below .hero-vid), so it's
+   invisible to the user yet still rendered on-screen — a hidden/off-screen embed can get its
+   audio throttled and never start. The switch is the only visible control. */
+.tm-embed {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 320px;
+  height: 80px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}
+
+/* Running Wrapped carousel (/wrapped): a horizontal strip of poster previews, each downloadable. */
+.wrapped {
+  margin-top: 28px;
+}
+.wrapped-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+.wrapped-carousel {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.wrapped-card {
+  flex: 0 0 auto;
+  width: 216px;
+  margin: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wrapped-card img {
+  width: 216px;
+  height: 270px;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--black-deep);
+}
+.wrapped-card figcaption {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.wrapped-card figcaption b {
+  font-size: 0.95rem;
+}
+.wrapped-card figcaption span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.wrapped-dl {
+  text-align: center;
+}
+
+/* ======================================================================
+   Year-end: Story Studio, and a depth pass on the cards.
+   Goal: less flat "HTML", more layered light — gradients, glow, soft shadow.
+   ====================================================================== */
+
+/* ---------- Story Studio ---------- */
+.story-studio {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.05rem 1.1rem 1.2rem;
+  margin-bottom: 1.4rem;
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgba(242, 169, 0, 0.1), transparent 60%),
+    linear-gradient(180deg, rgba(27, 23, 18, 0.92) 0%, rgba(16, 13, 10, 0.95) 100%);
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+.story-studio.is-new {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(242, 169, 0, 0.35);
+}
+.story-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.story-date {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.story-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0.65rem 0 0.9rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.story-stats b {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+.story-cta {
+  width: 100%;
+  justify-content: center;
+}
+.story-studio .hint {
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.studio-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.studio-templates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.tpl-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.55rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.12));
+  color: var(--white);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.tpl-chip b {
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+.tpl-chip small {
+  font-size: 0.62rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.tpl-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+}
+.tpl-chip.on {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  background: linear-gradient(180deg, rgba(242, 169, 0, 0.16), rgba(242, 169, 0, 0.04));
+  box-shadow: 0 0 0 1px rgba(242, 169, 0, 0.3), 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+.tpl-chip.on small {
+  color: color-mix(in srgb, var(--white) 72%, transparent);
+}
+
+.studio-preview {
+  display: flex;
+  justify-content: center;
+  padding: 0.4rem 0;
+}
+.studio-preview img {
+  width: 100%;
+  max-width: 250px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--black-deep);
+  box-shadow:
+    0 30px 66px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+.studio-cover-input {
+  display: flex;
+  margin-top: 0.1rem;
+}
+.cover-field {
+  width: 100%;
+  padding: 0.7rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--white);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cover-field::placeholder {
+  color: var(--muted);
+}
+.cover-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(242, 169, 0, 0.16);
+}
+.studio-photo-hint {
+  margin-top: -0.2rem;
+  text-align: center;
+}
+.studio-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+.studio-actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--white);
+}
+.btn-ghost:hover {
+  border-color: var(--accent);
+}
+
+.studio-runs {
+  margin-top: 0.2rem;
+}
+.studio-runs-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+.studio-runs-label b {
+  color: var(--white);
+}
+.run-rail {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.4rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.run-chip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-width: 84px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.14));
+  color: var(--white);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.run-chip b {
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.run-chip small {
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+.run-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+}
+.run-chip.on {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  background: linear-gradient(180deg, rgba(242, 169, 0, 0.18), rgba(242, 169, 0, 0.05));
+  box-shadow: 0 0 0 1px rgba(242, 169, 0, 0.3);
+}
+.run-chip.more {
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ---------- Depth pass on the Wrapped carousel ---------- */
+.wrapped-card img {
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.wrapped-card:hover img {
+  transform: translateY(-3px);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.6);
+}
